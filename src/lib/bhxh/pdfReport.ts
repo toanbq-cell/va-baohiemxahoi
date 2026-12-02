@@ -114,9 +114,14 @@ export async function buildPdfReport(doc: ReportDoc): Promise<Blob> {
 
     const numSet = new Set(s.numCols || []);
     const cols = s.header.length;
-    const raw = s.header.map((_, i) => (i === 0 && cols > 5 ? 26 : numSet.has(i) ? 58 : 74));
+    // Very wide tables give amounts a little more room than text so figures stay on one line.
+    const wide = cols > 16;
+    const raw = s.header.map((_, i) =>
+      i === 0 && cols > 5 ? (wide ? 16 : 26) : numSet.has(i) ? (wide ? 62 : 58) : wide ? 56 : 74,
+    );
     const rawTotal = raw.reduce((a, b) => a + b, 0) || 1;
-    const fontSize = cols > 12 ? 6.2 : cols > 8 ? 7 : 8;
+    const fontSize = wide ? 5.6 : cols > 12 ? 6.2 : cols > 8 ? 7 : 8;
+    const padX = wide ? 1.2 : 2.5;
     const cell = (v: string | number | undefined, i: number) =>
       numSet.has(i) && typeof v === "number" ? fmtNum(v) : String(v ?? "");
     const padRow = (r: (string | number)[]) => s.header.map((_, i) => cell(r[i], i));
@@ -148,7 +153,7 @@ export async function buildPdfReport(doc: ReportDoc): Promise<Blob> {
         textColor: "#1d2733",
         lineColor: "#cbd5e1",
         lineWidth: 0.5,
-        cellPadding: { top: 3, bottom: 3, left: 2.5, right: 2.5 },
+        cellPadding: { top: 3, bottom: 3, left: padX, right: padX },
         overflow: "linebreak",
         valign: "top",
       },

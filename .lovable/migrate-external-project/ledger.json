@@ -1,22 +1,124 @@
 {
   "source": "code-archive (Google AI Studio export of a Google Apps Script BHXH app)",
   "capabilities": [
-    {"capability": "code: BHXH business logic (periods, employees, arrears, reports, settings, audit log)", "source": "server/bhxhCore.js", "outcome": "migrate", "status": "pending", "next_action": "port to server-only module behind an authenticated server function"},
-    {"capability": "code: UI (vanilla DOM app inside React shell)", "source": "src/bhxhClient.js, src/App.tsx, src/index.css", "outcome": "migrate", "status": "pending", "next_action": "port to /app route"},
-    {"capability": "schema: virtual spreadsheet store (sheets + properties)", "source": "server/gasShim.ts, data/bhxh-db.json", "outcome": "migrate", "status": "pending", "next_action": "create Lovable Cloud tables with atomic versioned save"},
-    {"capability": "records: bundled data file (14 sheets, 2 properties)", "source": "data/bhxh-db.json", "outcome": "migrate", "status": "pending", "next_action": "import into Lovable Cloud and verify checksums"},
-    {"capability": "auth identities", "source": "X-User-Email header + localStorage user switcher (no real sign-in); user list in sheet 'Phân quyền'", "outcome": "migrate", "status": "pending", "next_action": "replace with Lovable Cloud sign-in; verified email is matched to 'Phân quyền'"},
-    {"capability": "authorization: roles Admin / Nhập liệu / Xem + permission matrix", "source": "server/bhxhCore.js (getUser_, PERMS, PQ_MATRIX)", "outcome": "migrate", "status": "pending", "next_action": "keep server-side checks, keyed by verified email"},
-    {"capability": "uploaded file bytes", "source": "none (imports are parsed in memory, nothing stored)", "outcome": "not applicable", "status": "verified", "next_action": null},
-    {"capability": "export: Excel/CSV files", "source": "xlsx on server", "outcome": "migrate", "status": "pending", "next_action": "keep xlsx generation on server"},
-    {"capability": "export: PDF reports", "source": "pdfkit on Node server with system fonts", "outcome": "migrate", "status": "pending", "next_action": "generate the same layout in the browser (server runtime has no file system fonts)"},
-    {"capability": "import: Excel/CSV/pasted employee lists", "source": "xlsx on server", "outcome": "migrate", "status": "pending", "next_action": "keep server-side parsing"},
-    {"capability": "email notifications", "source": "MailApp stub that only wrote to the server console", "outcome": "preserve as-is (no email was ever sent by the source)", "status": "pending", "next_action": "keep log-only behaviour; offer real email as follow-up"},
-    {"capability": "external providers: Gemini (@google/genai)", "source": "package.json / metadata.json only, no call sites", "outcome": "not used by the app; dropped", "status": "verified", "next_action": null},
-    {"capability": "public endpoints", "source": "/api/health, /api/users, /api/rpc/:fn", "outcome": "replaced: rpc becomes an authenticated server function; /api/users (unauthenticated user list for the switcher) removed with the switcher; /api/health dropped (platform health only)", "status": "pending", "next_action": "verify rpc requires sign-in"},
-    {"capability": "callbacks / webhooks / schedules", "source": "none", "outcome": "not applicable", "status": "verified", "next_action": null},
-    {"capability": "secrets", "source": "APP_URL, NODE_ENV, DISABLE_HMR (platform runtime only)", "outcome": "not needed", "status": "verified", "next_action": null},
-    {"capability": "cutover", "source": "n/a", "outcome": "first administrator must be assigned", "status": "pending", "next_action": "owner signs in first or names the admin email"},
-    {"capability": "verification", "source": "n/a", "outcome": "build, sign-in, read, write, export", "status": "pending", "next_action": "run after port"}
+    {
+      "capability": "code: BHXH business logic (periods, employees, arrears, reports, settings, audit log)",
+      "source": "server/bhxhCore.js",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "unit tests reproduce the source figures for period 10/2026; screens read live Cloud data"
+    },
+    {
+      "capability": "code: UI (vanilla DOM app inside React shell)",
+      "source": "src/bhxhClient.js, src/App.tsx, src/index.css",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "all seven tabs rendered against live Cloud data in a browser check"
+    },
+    {
+      "capability": "schema: virtual spreadsheet store (sheets + properties)",
+      "source": "server/gasShim.ts, data/bhxh-db.json",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "records: bundled data file (14 sheets, 2 properties)",
+      "source": "data/bhxh-db.json",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "all 14 sheets match the source checksums; the three demo accounts were replaced in \"Phân quyền\" by the Super Dev and Admin the owner named"
+    },
+    {
+      "capability": "auth identities",
+      "source": "X-User-Email header + localStorage user switcher (no real sign-in); user list in sheet 'Phân quyền'",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "owner signed in as toanbq@vaschools.edu.vn in the preview on 02/12/2026 and saved two changes (audit log); source had no accounts or passwords to carry over"
+    },
+    {
+      "capability": "authorization: roles Admin / Nhập liệu / Xem + permission matrix",
+      "source": "server/bhxhCore.js (getUser_, PERMS, PQ_MATRIX)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "unit tests cover domain refusal, pending approval, approval, Super Dev protection; signed-out server call is refused"
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "none (imports are parsed in memory, nothing stored)",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "export: Excel/CSV files",
+      "source": "xlsx on server",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "unit test parses the generated workbook"
+    },
+    {
+      "capability": "export: PDF reports",
+      "source": "pdfkit on Node server with system fonts",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "generated in a browser from live report data and inspected"
+    },
+    {
+      "capability": "import: Excel/CSV/pasted employee lists",
+      "source": "xlsx on server",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "template generation verified; an actual file upload in the running app was not exercised"
+    },
+    {
+      "capability": "email notifications",
+      "source": "MailApp stub that only wrote to the server console",
+      "outcome": "preserve as-is (no email was ever sent by the source)",
+      "status": "accepted",
+      "next_action": "source never delivered email (console only); behaviour kept; real delivery can be added on request"
+    },
+    {
+      "capability": "external providers: Gemini (@google/genai)",
+      "source": "package.json / metadata.json only, no call sites",
+      "outcome": "not used by the app; dropped",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "public endpoints",
+      "source": "/api/health, /api/users, /api/rpc/:fn",
+      "outcome": "replaced: rpc becomes an authenticated server function; /api/users (unauthenticated user list for the switcher) removed with the switcher; /api/health dropped (platform health only)",
+      "status": "verified",
+      "next_action": "server function refuses calls without a session; /api/users and /api/health removed"
+    },
+    {
+      "capability": "callbacks / webhooks / schedules",
+      "source": "none",
+      "outcome": "not applicable",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "secrets",
+      "source": "APP_URL, NODE_ENV, DISABLE_HMR (platform runtime only)",
+      "outcome": "not needed",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "cutover",
+      "source": "n/a",
+      "outcome": "first administrator must be assigned",
+      "status": "verified",
+      "next_action": "Super Dev toanbq@vaschools.edu.vn, Admin phuongtt@vaschools.edu.vn, allowed domains seeded"
+    },
+    {
+      "capability": "verification",
+      "source": "n/a",
+      "outcome": "build, sign-in, read, write, export",
+      "status": "pending",
+      "next_action": "published site not checked; sign-up confirmation email and password reset email not exercised; Excel/CSV upload not exercised in the running app"
+    }
   ]
 }

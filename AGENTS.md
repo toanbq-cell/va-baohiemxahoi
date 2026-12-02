@@ -28,3 +28,14 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- **Ported legacy core.** `src/lib/bhxh/bhxhCore.server.js` (business logic) and `src/lib/bhxh/bhxhClient.js` (screens, plain DOM) are ports of the original Google Apps Script app. Change behaviour there in place; do not rewrite them into React or split them. Why: they are the verified source of every BHXH calculation and report.
+- **Core runs synchronously.** Core API methods must stay synchronous and run only through `runInContext()` in `gasShim.server.ts`. Why: the request context and the core's memo variables are module-level and are only safe without `await` inside a call.
+- **Data layer.** All app data lives in `bhxh_sheets` / `bhxh_properties`, read and written only by `store.server.ts` through the `bhxh_load` / `bhxh_save` database functions (versioned, atomic). The browser never queries these tables. Why: one consistent snapshot per request and no lost updates between users.
+- **Single server entry.** Every UI operation goes through the `bhxhRpc` server function, which takes the caller's email only from the verified sign-in token. Why: roles are checked in the core against the "Phân quyền" list by email.
+- **Access rules are data.** The Super Dev email and the allowed email domains are the `ownerEmail` and `allowedDomains` rows of `bhxh_properties`, enforced in `gate_()` in the core; uninvited allowed-domain emails are stored as "Chờ duyệt". Why: these values change without a code change.
+- **Roles live in the "Phân quyền" sheet**, not in a `user_roles` table. Why: the ported permission matrix and its admin screen are built on it; it is server-only data.
+- **PDF export is drawn in the browser** (`pdfReport.ts`, fonts in `public/fonts`); the server only returns the report data. Why: the server runtime has no file system or system fonts.
+- **Errors shown to users** are returned as `{ ok: false, error }`, not thrown; a refused call saves nothing unless the error carries `bhxhPersist`. Why: the legacy client shows the message, and refused calls must not leave partial writes.

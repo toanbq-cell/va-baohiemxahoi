@@ -1,8 +1,5 @@
 # Roadmap
 
-- [ ] Port BHXH server logic to Lovable Cloud (store, server function)
-- [ ] Port BHXH screens to /app, sign-in pages
-- [ ] Access rules: Super Dev toanbq@, Admin phuongtt@, allowed domains, pending-approval list
-- [ ] Import bundled data and verify checksums
-- [ ] PDF export in the browser
-- [ ] Verify: sign-in, read, write, export, access rules
+- [ ] Check on the published site after first publish: sign-in, Excel/CSV import of employees, PDF and Excel export (waits on publishing)
+- [ ] Replace the bundled sample company data with the real company data (waits on the owner: enter in the app or send export files)
+- [ ] Optional: real email delivery for approval/notification messages (the original app only logged them; waits on the owner asking for it)
