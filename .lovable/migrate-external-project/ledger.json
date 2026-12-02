@@ -27,7 +27,7 @@
       "source": "data/bhxh-db.json",
       "outcome": "migrate",
       "status": "verified",
-      "next_action": "all 14 sheets match the source checksums; the three demo accounts were replaced in \"Phân quyền\" by the Super Dev and Admin the owner named"
+      "next_action": "sample rows replaced on 02/12/2026 by the owner's 10 CSV exports (Khánh Hội: 13 employees, 12 periods 12/2025–11/2026, 156 period rows, 156 result rows, 2 arrears); checksums verified; Phân quyền kept; sample log rows and sample signers removed"
     },
     {
       "capability": "auth identities",
