@@ -94,6 +94,7 @@ const DICT: Record<string, string> = {
   "Tăng mới theo phòng ban": "New hires by department",
   "Chi phí BHXH theo tháng": "SI cost by month",
   "Nghỉ việc theo phòng ban": "Leavers by department",
+  "Tỷ lệ nhỏ": "Small shares",
   "Không gồm truy thu/thoái thu": "Excludes arrears/refunds",
   "Theo ngày nghỉ việc": "By leave date",
   "Không có dữ liệu trong khoảng đã chọn.": "No data in the selected range.",
