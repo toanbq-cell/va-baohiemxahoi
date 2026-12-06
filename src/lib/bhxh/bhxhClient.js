@@ -462,7 +462,7 @@ async function boot() {
   try {
     const d = await api('apiBootstrap');
     Object.assign(S, d);
-    $('ctyName').textContent = S.info.tenCty ? ' · ' + S.info.tenCty : '';
+    $('ctyName').textContent = S.info.tenCty || '';
     $("userBox").innerHTML = `<b>${esc(S.user.hoTen)}</b>${esc(S.user.email)} · ${esc(S.user.role)}`;
     const navs = NAV.filter((n) => !n[2] || can(n[2]));
     $('nav').innerHTML = navs.map((n) => `<button data-v="${n[0]}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
@@ -504,7 +504,7 @@ async function refreshDanhMuc() {
     S.cache = {};
     const d = await run('apiBootstrap');
     Object.assign(S, d);
-    $('ctyName').textContent = S.info.tenCty ? ' · ' + S.info.tenCty : '';
+    $('ctyName').textContent = S.info.tenCty || '';
     toast('Đã làm mới toàn bộ dữ liệu từ máy chủ.', 'ok');
     go(S.view);
   });
@@ -1564,7 +1564,7 @@ function renderTongHop() {
   ];
   const months = zfApply('tonghop_thang', d.months, cols);
   const phongBan = zfApply('tonghop_pb', d.phongBan, cols);
-  let h = `<div class="stats">
+  let h = `<div class="stats stats-1row">
     <div class="stat"><div class="lbl">Số kỳ</div><div class="val">${d.months.length}</div></div>
     <div class="stat"><div class="lbl">Tổng BHXH NLĐ</div><div class="val">${fmt(t.tongNLDChinh)}</div></div>
     <div class="stat"><div class="lbl">Tổng BHXH DN</div><div class="val">${fmt(t.tongDNChinh)}</div></div>
@@ -1778,9 +1778,10 @@ async function tlcdDel(row) {
 function setInfo() {
   const i = S.info, dis = can('tl_sua') ? '' : 'disabled';
   const f = (k, l, t) => `<label>${l}<input name="${k}" type="${t || 'text'}" value="${esc(i[k] ?? '')}" ${dis}></label>`;
-  $('setBody').innerHTML = `<div class="card"><form id="infoF" onsubmit="return false"><div class="form">
-    ${f('maCty', 'Mã công ty')}${f('tenCty', 'Tên công ty')}${f('mst', 'Mã số thuế')}
-    <label class="full">Địa chỉ<input name="diaChi" value="${esc(i.diaChi || '')}" ${dis}></label>
+  // Bố cục: 2 cột (Mã công ty | Mã số thuế, Tên công ty | Địa chỉ) rồi 3 cột cho các mức lương
+  $('setBody').innerHTML = `<div class="card"><form id="infoF" onsubmit="return false"><div class="form form-info">
+    ${f('maCty', 'Mã công ty')}${f('mst', 'Mã số thuế')}
+    ${f('tenCty', 'Tên công ty')}${f('diaChi', 'Địa chỉ')}
     ${f('vung', 'Vùng lương tối thiểu')}${f('luongToiThieu', 'Mức lương tối thiểu vùng (để cảnh báo)', 'number')}
     ${f('luongCoSo', 'Mức lương cơ sở (tham khảo)', 'number')}
     </div></form>
@@ -1789,7 +1790,7 @@ function setInfo() {
 function saveInfo() {
   act(async () => {
     S.info = await run('apiSaveInfo', formData('infoF'));
-    $('ctyName').textContent = S.info.tenCty ? ' · ' + S.info.tenCty : '';
+    $('ctyName').textContent = S.info.tenCty || '';
     toast('Đã lưu thông tin chung.', 'ok');
   });
 }

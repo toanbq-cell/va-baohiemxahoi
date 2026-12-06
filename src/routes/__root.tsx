@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
+import { FONTS_HREF, THEME_BOOT_SCRIPT } from "@/components/bhxh/UiTools";
 
 function NotFoundComponent() {
   return (
@@ -82,11 +83,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Quản lý BHXH" },
-      { name: "description", content: "Hệ thống quản lý Bảo hiểm xã hội, Công đoàn, Biến động tăng/giảm, Truy thu - Thoái thu và Báo cáo BHXH." },
+      { name: "theme-color", content: "#1F4E79" },
+      { title: "Quản lý BHXH · Khánh Hội" },
+      {
+        name: "description",
+        content:
+          "Hệ thống quản lý Bảo hiểm xã hội, Công đoàn, Biến động tăng/giảm, Truy thu - Thoái thu và Báo cáo BHXH.",
+      },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Quản lý BHXH" },
-      { property: "og:description", content: "Hệ thống quản lý Bảo hiểm xã hội, Công đoàn, Biến động tăng/giảm, Truy thu - Thoái thu và Báo cáo BHXH." },
+      { property: "og:title", content: "Quản lý BHXH · Khánh Hội" },
+      {
+        property: "og:description",
+        content:
+          "Hệ thống quản lý Bảo hiểm xã hội, Công đoàn, Biến động tăng/giảm, Truy thu - Thoái thu và Báo cáo BHXH.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -96,7 +106,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: FONTS_HREF },
     ],
   }),
   shellComponent: RootShell,
@@ -107,8 +120,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi">
+    <html lang="vi" suppressHydrationWarning>
       <head>
+        {/* Đặt Sáng/Tối và phông chữ đã chọn trước khi vẽ trang (tránh nháy). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>

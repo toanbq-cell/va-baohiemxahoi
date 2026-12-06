@@ -4,17 +4,20 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { bhxhRpc } from "@/lib/bhxh.functions";
+import { LogOut, RefreshCw, X } from "lucide-react";
 import bhxhCss from "@/styles/bhxh.css?url";
+import { BrandMark } from "@/components/bhxh/BrandMark";
+import { UI_TEXT, UiTools, useUiPrefs } from "@/components/bhxh/UiTools";
 
 export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
     meta: [
-      { title: "Quản lý BHXH" },
+      { title: "Quản lý BHXH · Khánh Hội" },
       {
         name: "description",
         content: "Kỳ BHXH, nhân viên, truy thu - thoái thu, báo cáo và thiết lập của doanh nghiệp.",
       },
-      { property: "og:title", content: "Quản lý BHXH" },
+      { property: "og:title", content: "Quản lý BHXH · Khánh Hội" },
       {
         property: "og:description",
         content: "Kỳ BHXH, nhân viên, truy thu - thoái thu, báo cáo và thiết lập của doanh nghiệp.",
@@ -56,27 +59,45 @@ function BhxhApp() {
     void navigate({ to: "/auth", replace: true });
   }
 
-  const ghost = { background: "transparent", borderColor: "rgba(255,255,255,.4)", color: "#fff" };
+  const ui = useUiPrefs();
+  const t = UI_TEXT[ui.lang];
 
   return (
     <>
       <header className="topbar">
         <div className="brand">
-          Quản lý BHXH<small id="ctyName"></small>
+          <span className="brand-logo">
+            <BrandMark />
+          </span>
+          <span className="brand-text">
+            <span>Quản lý BHXH</span>
+            <small id="ctyName"></small>
+          </span>
         </div>
         <nav id="nav"></nav>
         <button
-          className="btn sm no-print"
-          style={ghost}
+          className="tool-btn refresh-btn no-print"
           title="Đọc lại toàn bộ dữ liệu từ máy chủ"
           onClick={() => legacy().refreshDanhMuc?.()}
         >
-          🔄 Làm mới dữ liệu
+          <RefreshCw />
+          <span>Làm mới dữ liệu</span>
         </button>
+        <div className="topbar-tools no-print" data-no-i18n>
+          <span className="tool-sep" />
+          <UiTools ui={ui} />
+          <button
+            className="tool-btn logout-btn"
+            onClick={() => void handleSignOut()}
+            title={t.logout}
+            aria-label={t.logout}
+          >
+            <LogOut />
+            <span>{t.logout}</span>
+          </button>
+          <span className="tool-sep" />
+        </div>
         <div className="userbox" id="userBox"></div>
-        <button className="btn sm no-print" style={ghost} onClick={() => void handleSignOut()}>
-          Đăng xuất
-        </button>
       </header>
 
       <main
@@ -89,7 +110,7 @@ function BhxhApp() {
           <div className="modal-head">
             <h3 id="modalTitle"></h3>
             <button className="icon" onClick={() => legacy().closeModal?.()} title="Đóng">
-              ✕
+              <X size={18} />
             </button>
           </div>
           <div id="modalBody"></div>
@@ -101,7 +122,7 @@ function BhxhApp() {
           <div className="modal-head">
             <h3>Xác nhận thao tác</h3>
             <button className="icon" id="confirmCloseBtn" title="Đóng">
-              ✕
+              <X size={18} />
             </button>
           </div>
           <div className="modal-body">
