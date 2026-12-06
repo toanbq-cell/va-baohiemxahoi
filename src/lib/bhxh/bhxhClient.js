@@ -211,28 +211,48 @@ function chartAreaMonths(labels, series, opts) {
     <line x1="${padL}" y1="${base}" x2="${w - padR}" y2="${base}" stroke="var(--line)"></line>${body}${xl}</svg>`;
 }
 // Bánh vòng (donut) theo phòng ban, có nhãn số ở từng phần
+// Biểu đồ tròn khuyết tâm, các lát bo góc mềm và tách nhẹ. Lát đủ lớn ghi % và số NV ngay trên lát;
+// lát nhỏ (không đủ chỗ ghi) được liệt kê ở mục "Tỷ lệ nhỏ" bên dưới.
 function chartDonutPB(list) {
-  const data = foldTop(list, 5, ['tong']);
+  const data = foldTop(list, 5, ['tong']).filter((d) => d.tong > 0);
   const total = data.reduce((s, d) => s + d.tong, 0);
   if (!total) return '<div class="muted small" style="padding:30px 0;text-align:center">Không có dữ liệu trong khoảng đã chọn.</div>';
-  const w = 360, h = 230, cx = 180, cy = 112, R = 88, r = 44;
-  let a0 = -Math.PI / 2, body = '';
+  const S = 240, c = S / 2, R = 108, r = 36, SW = 8, GAP = 3, SMALL = 0.08;
+  const pctTxt = (v) => { const x = (v / total) * 100; return x > 0 && x < 1 ? '<1%' : Math.round(x) + '%'; };
+  const pt = (rad, ang) => `${(c + rad * Math.cos(ang)).toFixed(2)},${(c + rad * Math.sin(ang)).toFixed(2)}`;
+  // Thu hình vào nửa nét viền để nét viền bo tròn (stroke-linejoin) không lấn khe hở giữa các lát
+  const Ro = R - SW / 2, Ri = r + SW / 2, half = (GAP + SW) / 2;
+  const span = (a0, a1, rad) => {
+    const pad = half / rad, m = (a0 + a1) / 2;
+    return a1 - a0 > 2 * pad ? [a0 + pad, a1 - pad] : [m, m];
+  };
+  let a = -Math.PI / 2, body = '', labels = '';
+  const color = (d, i) => (d.phongBan.startsWith('Khác (') ? EX_KHAC : EX_PALETTE[i % EX_PALETTE.length]);
   data.forEach((d, i) => {
-    const frac = d.tong / total, a1 = a0 + frac * Math.PI * 2;
-    const color = d.phongBan.startsWith('Khác (') ? EX_KHAC : EX_PALETTE[i % EX_PALETTE.length];
-    const p = (rad, ang) => `${(cx + rad * Math.cos(ang)).toFixed(1)},${(cy + rad * Math.sin(ang)).toFixed(1)}`;
-    const large = a1 - a0 > Math.PI ? 1 : 0;
-    const path = frac >= 0.9999
-      ? `M${p(R, 0)} A${R},${R} 0 1 1 ${p(R, Math.PI)} A${R},${R} 0 1 1 ${p(R, 0)} M${p(r, 0)} A${r},${r} 0 1 0 ${p(r, Math.PI)} A${r},${r} 0 1 0 ${p(r, 0)}Z`
-      : `M${p(R, a0)} A${R},${R} 0 ${large} 1 ${p(R, a1)} L${p(r, a1)} A${r},${r} 0 ${large} 0 ${p(r, a0)}Z`;
-    body += `<path d="${path}" fill="${color}" stroke="var(--card)" stroke-width="2" fill-rule="evenodd"><title>${esc(d.phongBan)}: ${fmt(d.tong)}</title></path>`;
-    const mid = (a0 + a1) / 2;
-    if (frac >= 0.04) body += `<text x="${(cx + (R + 14) * Math.cos(mid)).toFixed(1)}" y="${(cy + (R + 14) * Math.sin(mid) + 4).toFixed(1)}" text-anchor="${Math.cos(mid) >= 0 ? 'start' : 'end'}" font-size="11" fill="var(--ink)">${fmt(d.tong)}</text>`;
-    d._color = color;
-    a0 = a1;
+    d._color = color(d, i);
+    d._pct = pctTxt(d.tong);
+    const frac = d.tong / total, a1 = a + frac * Math.PI * 2, tip = `<title>${esc(d.phongBan)}: ${fmt(d.tong)} NV (${d._pct})</title>`;
+    if (data.length === 1) {
+      body += `<path d="M${pt(R, 0)} A${R},${R} 0 1 1 ${pt(R, Math.PI)} A${R},${R} 0 1 1 ${pt(R, 0)} M${pt(r, 0)} A${r},${r} 0 1 0 ${pt(r, Math.PI)} A${r},${r} 0 1 0 ${pt(r, 0)}Z" fill="${d._color}" fill-rule="evenodd">${tip}</path>`;
+    } else {
+      const [o0, o1] = span(a, a1, Ro), [i0, i1] = span(a, a1, Ri);
+      const lo = o1 - o0 > Math.PI ? 1 : 0, li = i1 - i0 > Math.PI ? 1 : 0;
+      body += `<path d="M${pt(Ro, o0)} A${Ro},${Ro} 0 ${lo} 1 ${pt(Ro, o1)} L${pt(Ri, i1)} A${Ri},${Ri} 0 ${li} 0 ${pt(Ri, i0)}Z" fill="${d._color}" stroke="${d._color}" stroke-width="${SW}" stroke-linejoin="round">${tip}</path>`;
+    }
+    d._small = frac < SMALL;
+    if (!d._small) {
+      const m = data.length === 1 ? -Math.PI / 2 : (a + a1) / 2, rm = (R + r) / 2 + 4;
+      const x = (c + rm * Math.cos(m)).toFixed(1), y = c + rm * Math.sin(m);
+      const big = frac >= 0.1;
+      labels += `<text x="${x}" y="${(y + (big ? -1 : 5)).toFixed(1)}" text-anchor="middle" class="pie-lbl" font-size="${big ? 17 : 14}">${d._pct}</text>`;
+      if (big) labels += `<text x="${x}" y="${(y + 15).toFixed(1)}" text-anchor="middle" class="pie-lbl pie-lbl-n" font-size="11">${fmt(d.tong)} NV</text>`;
+    }
+    a = a1;
   });
-  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto" role="img">${body}</svg>
-    <div class="row small" style="gap:10px;justify-content:center">${data.map((d) => `<span title="${esc(d.phongBan)}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${d._color};margin-right:4px"></span>${esc(shortLabel(d.phongBan, 18))}</span>`).join('')}</div>`;
+  const small = data.filter((d) => d._small);
+  const legend = `<div class="row small" style="gap:6px 12px;justify-content:center;margin-top:6px">${data.map((d) => `<span title="${esc(d.phongBan)}: ${fmt(d.tong)} NV (${d._pct})"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${d._color};margin-right:4px"></span>${esc(shortLabel(d.phongBan, 18))} <b>${fmt(d.tong)}</b></span>`).join('')}</div>`;
+  const smallBox = small.length ? `<details class="pie-small" open><summary>Tỷ lệ nhỏ</summary><div class="pie-small-list">${small.map((d) => `<div class="pie-small-row" title="${esc(d.phongBan)}"><i style="background:${d._color}"></i><span>${esc(d.phongBan)}</span><em>${fmt(d.tong)} NV</em><b>${d._pct}</b></div>`).join('')}</div></details>` : '';
+  return `<svg viewBox="0 0 ${S} ${S}" class="pie-svg" role="img">${body}${labels}</svg>${legend}${smallBox}`;
 }
 // Biểu tượng nhỏ cho các thẻ (vẽ bằng SVG, không cần ảnh ngoài)
 function exPerson(color, x, s) {
@@ -1320,7 +1340,7 @@ function renderChiTiet() {
     <div class="stat"><div class="lbl">Kỳ</div><div class="val">${fmtM(d.ky)}</div><div>${kyBadge(d.kyInfo.trangThai)}</div></div>
     <div class="stat"><div class="lbl">NV hiển thị</div><div class="val">${rows.filter((r) => r.dong === 'Có').length}<span class="muted small"> / ${dong.length}</span></div></div>
     <div class="stat"><div class="lbl">Quỹ lương đóng</div><div class="val">${fmt(sum(dong, (r) => r.luongDong))}</div></div>
-    <div class="stat"><div class="lbl">BHXH NLĐ (không gồm Đoàn phí)</div><div class="val">${fmt(sum(dong, (r) => r.tongNLDChinh))}</div></div>
+    <div class="stat"><div class="lbl">BHXH NLĐ (không gồm ĐP)</div><div class="val">${fmt(sum(dong, (r) => r.tongNLDChinh))}</div></div>
     <div class="stat"><div class="lbl">BHXH DN (không gồm KPCĐ)</div><div class="val">${fmt(sum(dong, (r) => r.tongDNChinh))}</div></div>
     <div class="stat"><div class="lbl">Đoàn phí + Kinh phí Công đoàn</div><div class="val">${fmt(sum(dong, (r) => r.cdNLD + r.cdDN))}</div></div>
     <div class="stat"><div class="lbl">Truy thu BHXH (NLĐ + DN)</div><div class="val">${fmt(ttN + ttD)}</div></div>

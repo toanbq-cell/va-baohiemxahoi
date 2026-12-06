@@ -204,6 +204,22 @@
   .ex-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
   .ex-chart { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow-sm); flex: 1; }
   .ex-chart h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+  .pie-svg { display: block; width: 100%; max-width: 230px; height: auto; margin: 4px auto 0; }
+  .pie-svg path { transition: opacity .15s; }
+  .pie-svg path:hover { opacity: .85; }
+  .pie-lbl { fill: #fff; font-weight: 800; stroke: rgba(0,0,0,.28); stroke-width: 2.2px; paint-order: stroke; pointer-events: none; }
+  .pie-lbl-n { font-weight: 600; }
+  .pie-small { max-width: 300px; margin: 8px auto 0; }
+  .pie-small summary { list-style: none; cursor: pointer; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--ink); padding: 4px; user-select: none; }
+  .pie-small summary::-webkit-details-marker { display: none; }
+  .pie-small summary::after { content: ""; display: inline-block; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); margin-left: 8px; vertical-align: 2px; transition: transform .15s; }
+  .pie-small[open] summary::after { transform: rotate(-135deg); vertical-align: -1px; }
+  .pie-small-list { background: var(--card-2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; margin-top: 4px; }
+  .pie-small-row { display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 3px 0; }
+  .pie-small-row i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+  .pie-small-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: uppercase; }
+  .pie-small-row em { font-style: normal; color: var(--muted); }
+  .pie-small-row b { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
   .ex-section { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 6px 0 10px;
     padding: 10px 16px; border-radius: 12px; color: #fff; font-weight: 700; font-size: 15px;
     background: linear-gradient(90deg, #1F4E79, #2F6FAD 60%, #3D8FDB); }
