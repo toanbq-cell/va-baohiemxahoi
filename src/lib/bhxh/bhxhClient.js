@@ -462,7 +462,6 @@ async function boot() {
   try {
     const d = await api('apiBootstrap');
     Object.assign(S, d);
-    $('ctyName').textContent = S.info.tenCty || '';
     $("userBox").innerHTML = `<b>${esc(S.user.hoTen)}</b>${esc(S.user.email)} · ${esc(S.user.role)}`;
     const navs = NAV.filter((n) => !n[2] || can(n[2]));
     $('nav').innerHTML = navs.map((n) => `<button data-v="${n[0]}" onclick="go('${n[0]}')">${n[1]}</button>`).join('');
@@ -497,14 +496,13 @@ function go(v) {
 }
 async function refreshKys() { S.kys = await api('apiListKy'); S.cache['ky-list'] = S.kys; }
 // Các danh mục (Khoản trích đóng, Mã phân loại, Tỉ lệ Công đoàn, Phòng ban, Thông tin chung) chỉ tải lúc mở trang.
-// Nếu vừa sửa tay trên Google Sheet, bấm nút này để nạp lại mà không cần tải lại cả trang.
+// Bấm nút này để nạp lại từ máy chủ mà không cần tải lại cả trang.
 async function refreshDanhMuc() {
   act(async () => {
-    await run('apiLamMoiCache'); // bỏ mọi kết quả đang nhớ tạm phía server, đọc lại toàn bộ từ Sheet
+    await run('apiLamMoiCache'); // bỏ mọi kết quả đang nhớ tạm phía server, đọc lại toàn bộ từ máy chủ
     S.cache = {};
     const d = await run('apiBootstrap');
     Object.assign(S, d);
-    $('ctyName').textContent = S.info.tenCty || '';
     toast('Đã làm mới toàn bộ dữ liệu từ máy chủ.', 'ok');
     go(S.view);
   });
@@ -1790,7 +1788,6 @@ function setInfo() {
 function saveInfo() {
   act(async () => {
     S.info = await run('apiSaveInfo', formData('infoF'));
-    $('ctyName').textContent = S.info.tenCty || '';
     toast('Đã lưu thông tin chung.', 'ok');
   });
 }

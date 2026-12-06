@@ -343,7 +343,7 @@ const DICT: Record<string, string> = {
   "Đã khóa hồ sơ gốc.": "Master records locked.",
   "Đã mở khóa hồ sơ gốc.": "Master records unlocked.",
   "Đã duyệt mở khóa.": "Unlock approved.",
-  "Đã làm mới toàn bộ dữ liệu từ Google Sheet.": "All data refreshed.",
+  "Đã làm mới toàn bộ dữ liệu từ máy chủ.": "All data refreshed from the server.",
   "Vui lòng nhập nội dung.": "Please enter content.",
   "Vui lòng ghi lý do.": "Please enter a reason.",
   "Xóa dòng này?": "Delete this row?",
