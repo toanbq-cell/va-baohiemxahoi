@@ -1320,7 +1320,7 @@ function renderChiTiet() {
     <div class="stat"><div class="lbl">Kỳ</div><div class="val">${fmtM(d.ky)}</div><div>${kyBadge(d.kyInfo.trangThai)}</div></div>
     <div class="stat"><div class="lbl">NV hiển thị</div><div class="val">${rows.filter((r) => r.dong === 'Có').length}<span class="muted small"> / ${dong.length}</span></div></div>
     <div class="stat"><div class="lbl">Quỹ lương đóng</div><div class="val">${fmt(sum(dong, (r) => r.luongDong))}</div></div>
-    <div class="stat"><div class="lbl">BHXH NLĐ (không gồm Đoàn phí)</div><div class="val">${fmt(sum(dong, (r) => r.tongNLDChinh))}</div></div>
+    <div class="stat"><div class="lbl">BHXH NLĐ (không gồm ĐP)</div><div class="val">${fmt(sum(dong, (r) => r.tongNLDChinh))}</div></div>
     <div class="stat"><div class="lbl">BHXH DN (không gồm KPCĐ)</div><div class="val">${fmt(sum(dong, (r) => r.tongDNChinh))}</div></div>
     <div class="stat"><div class="lbl">Đoàn phí + Kinh phí Công đoàn</div><div class="val">${fmt(sum(dong, (r) => r.cdNLD + r.cdDN))}</div></div>
     <div class="stat"><div class="lbl">Truy thu BHXH (NLĐ + DN)</div><div class="val">${fmt(ttN + ttD)}</div></div>
