@@ -358,17 +358,3 @@
 /* Dấu chữ "KH" thay cho logo (Khánh Hội chưa có logo) */
 .brand-mark { display: block; width: 26px; height: 26px; }
 .login-logo .brand-mark { width: 46px; height: 46px; }
-/* Biểu mẫu email/mật khẩu trong thẻ đăng nhập */
-.login-form { display: grid; gap: 12px; text-align: left; margin-top: 4px; }
-.login-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 500; color: var(--muted); }
-.login-form input { width: 100%; height: 42px; }
-.login-submit { width: 100%; justify-content: center; height: 42px; font-size: 14px; font-weight: 600; }
-.login-sep { display: flex; align-items: center; gap: 10px; width: 100%; margin: 18px 0 14px; color: var(--muted); font-size: 12px; }
-.login-sep::before, .login-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.login-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; font-size: 13px; }
-.login-link { background: none; border: 0; padding: 0; cursor: pointer; color: var(--pri-2); font-size: 13px; font-weight: 500; }
-.login-link:hover { text-decoration: underline; }
-.login-link.muted { color: var(--muted); }
-.login-provider-mark { width: 18px; height: 18px; }
-.login-info { margin-top: 14px; color: var(--muted); font-size: 13.5px; text-align: left; }
-.login-card .login-btn-wrap .google-signin-btn { width: 100%; }
